@@ -1,0 +1,29 @@
+/*
+ * Scope strictly to the YouTube Home feed (ytd-browse[page-subtype="home"]).
+ * Sidebar (ytd-guide-renderer / ytd-mini-guide-renderer), Search (ytd-search),
+ * Subscriptions, Channel pages, and Watch recommendations remain untouched.
+ */
+
+/* 1. Horizontal Shorts shelves and their outer section wrappers on Home */
+ytd-browse[page-subtype="home"] ytd-rich-section-renderer:has(
+  ytd-rich-shelf-renderer[is-shorts],
+  ytd-reel-shelf-renderer,
+  ytm-shorts-lockup-view-model,
+  ytm-shorts-lockup-view-model-v2
+),
+ytd-browse[page-subtype="home"] ytd-rich-shelf-renderer[is-shorts],
+ytd-browse[page-subtype="home"] ytd-reel-shelf-renderer {
+  display: none !important;
+}
+
+/* 2. Individual Shorts cards mixed directly into the Home video grid */
+ytd-browse[page-subtype="home"] ytd-rich-item-renderer:has(
+  ytm-shorts-lockup-view-model,
+  ytm-shorts-lockup-view-model-v2,
+  ytd-thumbnail-overlay-time-status-renderer[overlay-style="SHORTS"],
+  ytd-thumbnail a[href^="/shorts/"],
+  a#thumbnail[href^="/shorts/"],
+  .yt-lockup-view-model a[href^="/shorts/"]
+) {
+  display: none !important;
+}
