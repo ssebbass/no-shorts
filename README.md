@@ -1,5 +1,7 @@
 # No Shorts
 
+![No Shorts logo](extension/icons/icon-128.png)
+
 Minimal Manifest V3 Chrome extension that hides YouTube Shorts exclusively from the YouTube Home
 feed (`https://www.youtube.com/`).
 
