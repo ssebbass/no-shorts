@@ -1,0 +1,78 @@
+---
+name: CI
+
+"on":
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  # Read-only token prevents workflow steps from mutating repository state.
+  contents: read
+
+concurrency:
+  # Cancel superseded runs on the same ref to avoid redundant checks.
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate Extension
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        # Pinned to actions/checkout v4 commit SHA for supply-chain safety.
+        uses:
+          actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Validate Manifest V3 and PNG icons
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, struct
+
+          root = pathlib.Path("extension")
+          manifest = json.loads((root / "manifest.json").read_text())
+          assert manifest.get("manifest_version") == 3, "Must be MV3"
+          for key in ("permissions", "host_permissions"):
+              vals = manifest.get(key, [])
+              assert "<all_urls>" not in vals, f"Broad {key} forbidden"
+
+          icon_maps = [
+              manifest.get("icons", {}),
+              manifest.get("action", {}).get("default_icon", {}),
+          ]
+          assert any(icon_maps), "At least one icon map expected"
+          for imap in icon_maps:
+              for size_str, rel in imap.items():
+                  exp = int(size_str)
+                  data = (root / rel).read_bytes()
+                  assert data[:8] == b"\x89PNG\r\n\x1a\n", f"{rel} not PNG"
+                  w, h = struct.unpack(">II", data[16:24])
+                  assert (w, h) == (exp, exp), f"{rel} is {w}x{h}"
+          print("Manifest V3 and PNG icon dimensions verified.")
+          PY
+
+      - name: Lint YAML files
+        run: |
+          yamllint .github/
+
+      - name: Lint Markdown files
+        run: |
+          cat <<'JSON' > /tmp/markdownlint.json
+          {
+            "default": true,
+            "MD013": {
+              "line_length": 100,
+              "tables": false,
+              "code_blocks": false
+            },
+            "MD060": {
+              "style": "aligned"
+            }
+          }
+          JSON
+          npx --yes markdownlint-cli@0.44.0 \
+            --config /tmp/markdownlint.json '**/*.md'
