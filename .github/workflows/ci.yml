@@ -24,9 +24,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        # Pinned to actions/checkout v4 commit SHA for supply-chain safety.
+        # Pinned to checkout v7.0.1 SHA for SHA-256 git repository support.
         uses:
-          actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+          actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
 
       - name: Validate Manifest V3 and PNG icons
         run: |
